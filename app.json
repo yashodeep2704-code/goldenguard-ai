@@ -1,0 +1,52 @@
+{
+  "name": "ecoguard-golden-corridor",
+  "description": "Smart Industrial Pollution Monitoring for Golden Corridor (Vapi–Ankleshwar) — AI-powered environmental monitoring prototype using IBM Granite, LangFlow, and RAG",
+  "version": "1.0.0",
+  "keywords": ["environmental-monitoring", "ibm-granite", "langflow", "rag", "pollution", "aqi", "sustainability"],
+  "repository": "https://github.com/your-org/EcoGuard-Golden-Corridor",
+  "environments": {
+    "web": {
+      "entry": "frontend/index.html",
+      "type": "static",
+      "description": "Frontend-only SPA — no backend required for demo"
+    },
+    "api": {
+      "entry": "backend/main.py",
+      "type": "python",
+      "framework": "fastapi",
+      "port": 8000,
+      "install": "pip install -r backend/requirements.txt",
+      "start": "python backend/main.py"
+    }
+  },
+  "env": {
+    "WATSONX_API_KEY": {
+      "description": "IBM watsonx.ai API key for IBM Granite integration",
+      "required": false,
+      "default": ""
+    },
+    "WATSONX_PROJECT_ID": {
+      "description": "IBM watsonx.ai project ID",
+      "required": false,
+      "default": ""
+    },
+    "WATSONX_URL": {
+      "description": "IBM watsonx.ai endpoint URL",
+      "required": false,
+      "default": "https://us-south.ml.cloud.ibm.com"
+    }
+  },
+  "ai": {
+    "model": "ibm/granite-13b-instruct-v2",
+    "platform": "IBM watsonx.ai",
+    "workflow": "LangFlow",
+    "rag_store": "FAISS",
+    "agent": "EcoGuard Environmental Agent"
+  },
+  "demo_data": {
+    "disclaimer": "All data is simulated for educational and prototype purposes only",
+    "stations": 5,
+    "locations": ["Vapi", "Sarigam", "Panoli", "Ankleshwar", "Bharuch"],
+    "parameters": ["AQI", "PM2.5", "PM10", "SO2", "NO2", "CO", "pH", "Turbidity", "DissolvedOxygen", "WaterQualityIndex"]
+  }
+}

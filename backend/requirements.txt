@@ -1,0 +1,18 @@
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+pydantic>=2.5.0
+python-multipart>=0.0.6
+httpx>=0.26.0
+
+# IBM watsonx.ai SDK (required for live IBM Granite integration)
+# Uncomment when IBM Granite credentials are available:
+# ibm-watsonx-ai>=0.2.6
+
+# RAG dependencies (for extended RAG implementation)
+# langchain>=0.1.0
+# langchain-community>=0.0.20
+# faiss-cpu>=1.7.4
+# sentence-transformers>=2.3.1
+
+# LangFlow (for workflow orchestration)
+# langflow>=1.0.0

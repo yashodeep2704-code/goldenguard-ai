@@ -1,0 +1,147 @@
+{
+  "id": "ecoguard-langflow-workflow",
+  "name": "EcoGuard Environmental AI Workflow",
+  "description": "LangFlow workflow for EcoGuard Golden Corridor — IBM Granite + RAG environmental intelligence pipeline",
+  "version": "1.0.0",
+  "nodes": [
+    {
+      "id": "chat-input",
+      "type": "ChatInput",
+      "display_name": "Chat Input",
+      "description": "Receives user's environmental query",
+      "position": { "x": 100, "y": 100 },
+      "data": {
+        "node_type": "ChatInput",
+        "inputs": {
+          "message": "User environmental query"
+        }
+      }
+    },
+    {
+      "id": "environmental-agent",
+      "type": "PromptTemplate",
+      "display_name": "EcoGuard Environmental Agent",
+      "description": "Specialized environmental monitoring agent — understands pollution queries and prepares context",
+      "position": { "x": 100, "y": 250 },
+      "data": {
+        "node_type": "PromptTemplate",
+        "inputs": {
+          "template": "You are EcoAI, the EcoGuard Environmental Agent for the Vapi–Ankleshwar Golden Corridor in Gujarat, India.\n\nYou are an expert in:\n- Air quality monitoring (AQI, PM2.5, PM10, SO₂, NO₂, CO)\n- Water quality monitoring (pH, turbidity, dissolved oxygen, WQI)\n- Industrial pollution analysis\n- Environmental risk assessment\n- Environmental recommendations\n\nCurrent monitoring data:\n{pollution_data}\n\nEnvironmental knowledge context (from RAG retrieval):\n{rag_context}\n\nUser query: {user_query}\n\nProvide a clear, concise, helpful environmental response. Base answers on the monitoring data and retrieved knowledge. Do not claim data is from official government sources — it is simulated demo data for educational purposes.",
+          "input_variables": ["user_query", "pollution_data", "rag_context"]
+        }
+      }
+    },
+    {
+      "id": "rag-retriever",
+      "type": "VectorStoreRetriever",
+      "display_name": "RAG Knowledge Retriever",
+      "description": "Retrieves relevant environmental knowledge chunks from the vector store (FAISS/Chroma)",
+      "position": { "x": 400, "y": 250 },
+      "data": {
+        "node_type": "VectorStoreRetriever",
+        "inputs": {
+          "vector_store": "faiss_environmental_kb",
+          "search_type": "similarity",
+          "k": 3
+        },
+        "connected_to": "faiss-vector-store"
+      }
+    },
+    {
+      "id": "faiss-vector-store",
+      "type": "FAISS",
+      "display_name": "FAISS Environmental Knowledge Base",
+      "description": "FAISS vector store containing environmental knowledge documents",
+      "position": { "x": 600, "y": 350 },
+      "data": {
+        "node_type": "FAISS",
+        "inputs": {
+          "documents": "environmental_knowledge_docs",
+          "embedding_model": "ibm-slate-125m-english-rtrvr",
+          "index_name": "ecoguard_kb"
+        }
+      }
+    },
+    {
+      "id": "ibm-granite",
+      "type": "WatsonxLLM",
+      "display_name": "IBM Granite (watsonx.ai)",
+      "description": "IBM Granite language model for environmental reasoning and generation",
+      "position": { "x": 100, "y": 420 },
+      "data": {
+        "node_type": "WatsonxLLM",
+        "inputs": {
+          "model_id": "ibm/granite-13b-instruct-v2",
+          "url": "${WATSONX_URL}",
+          "api_key": "${WATSONX_API_KEY}",
+          "project_id": "${WATSONX_PROJECT_ID}",
+          "max_new_tokens": 500,
+          "temperature": 0.3,
+          "top_p": 0.9,
+          "decoding_method": "greedy"
+        }
+      }
+    },
+    {
+      "id": "environmental-analysis",
+      "type": "LLMChain",
+      "display_name": "Environmental Analysis Chain",
+      "description": "Runs the environmental agent prompt through IBM Granite with RAG context",
+      "position": { "x": 100, "y": 550 },
+      "data": {
+        "node_type": "LLMChain",
+        "inputs": {
+          "llm": "ibm-granite",
+          "prompt": "environmental-agent",
+          "output_key": "environmental_analysis"
+        }
+      }
+    },
+    {
+      "id": "recommendation-generator",
+      "type": "PromptTemplate",
+      "display_name": "Recommendation Generator",
+      "description": "Generates actionable environmental recommendations based on analysis",
+      "position": { "x": 100, "y": 680 },
+      "data": {
+        "node_type": "PromptTemplate",
+        "inputs": {
+          "template": "Based on this environmental analysis:\n{environmental_analysis}\n\nGenerate 2-3 specific, actionable environmental monitoring recommendations. Keep recommendations informational — not official regulatory instructions.",
+          "input_variables": ["environmental_analysis"]
+        }
+      }
+    },
+    {
+      "id": "chat-output",
+      "type": "ChatOutput",
+      "display_name": "Chat Output",
+      "description": "Returns the final environmental insight and recommendations to the user",
+      "position": { "x": 100, "y": 800 },
+      "data": {
+        "node_type": "ChatOutput",
+        "inputs": {
+          "message": "{environmental_analysis}\n\n{recommendations}"
+        }
+      }
+    }
+  ],
+  "edges": [
+    { "source": "chat-input",              "target": "environmental-agent",   "label": "user_query" },
+    { "source": "rag-retriever",           "target": "environmental-agent",   "label": "rag_context" },
+    { "source": "faiss-vector-store",      "target": "rag-retriever",         "label": "vector_store" },
+    { "source": "environmental-agent",     "target": "environmental-analysis","label": "prompt" },
+    { "source": "ibm-granite",             "target": "environmental-analysis","label": "llm" },
+    { "source": "environmental-analysis",  "target": "recommendation-generator","label": "environmental_analysis" },
+    { "source": "recommendation-generator","target": "chat-output",           "label": "recommendations" },
+    { "source": "environmental-analysis",  "target": "chat-output",           "label": "environmental_analysis" }
+  ],
+  "metadata": {
+    "created": "2024-06-15",
+    "author": "EcoGuard Team",
+    "domain": "Environmental Sustainability",
+    "region": "Vapi–Ankleshwar, Gujarat",
+    "ai_model": "IBM Granite (ibm/granite-13b-instruct-v2)",
+    "rag_store": "FAISS",
+    "note": "Prototype workflow — IBM Granite integration requires valid watsonx.ai credentials"
+  }
+}
